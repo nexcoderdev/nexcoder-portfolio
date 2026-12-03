@@ -1,8 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-// NEXCODER hero: a calm, professional "data globe".
-// A dotted sphere with soft depth shading, a few glowing data arcs travelling
-// between points, one fine orbit ring, and a subtle dotted wave floor.
+// NEXCODER hero: a transparent neon hologram Earth (glowing land, coastlines,
+// magenta city lights, grid), neon rim glow and a few glowing data arcs.
 
 const canvas = document.getElementById('hero-canvas');
 const hero = document.getElementById('hero');
@@ -27,74 +26,99 @@ function init() {
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   camera.position.set(0, 0, 10);
 
-  const C_MAIN = new THREE.Color(0x7dd3fc);   // soft sky blue
-  const C_ALT = new THREE.Color(0xa5b4fc);    // soft indigo
+  const C_MAIN = new THREE.Color(0x00f0ff);   // neon cyan
+  const C_ALT = new THREE.Color(0xff3df2);    // neon pink
   const R = 2.4;
 
   const globe = new THREE.Group();
   scene.add(globe);
 
-  // ---------- Dotted sphere (Fibonacci distribution) ----------
-  const N = lowPower ? 1400 : 2600;
-  const gPos = new Float32Array(N * 3);
-  const gRand = new Float32Array(N);
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2;
-    const r = Math.sqrt(1 - y * y);
-    const th = golden * i;
-    gPos[i * 3] = Math.cos(th) * r * R;
-    gPos[i * 3 + 1] = y * R;
-    gPos[i * 3 + 2] = Math.sin(th) * r * R;
-    gRand[i] = Math.random();
+  // ---------- Realistic, semi-transparent Earth ----------
+  // Textures: NASA Blue Marble / Black Marble via three.js examples (public domain).
+  const loader = new THREE.TextureLoader();
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  function tex(url, srgb) {
+    const t = loader.load(url);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = Math.min(8, maxAniso);
+    return t;
   }
-  const dotGeo = new THREE.BufferGeometry();
-  dotGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
-  dotGeo.setAttribute('aRand', new THREE.BufferAttribute(gRand, 1));
-  const dotMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() },
-      uC1: { value: C_MAIN }, uC2: { value: C_ALT }
-    },
-    vertexShader: `
-      attribute float aRand; uniform float uTime; uniform float uPR;
-      varying float vFace; varying float vTw; varying float vY;
-      void main(){
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vec3 n = normalize(normalMatrix * normalize(position));
-        vFace = clamp(dot(n, vec3(0.0, 0.0, 1.0)) * 0.5 + 0.5, 0.0, 1.0);
-        vTw = 0.75 + 0.25 * sin(uTime * 1.2 + aRand * 40.0);
-        vY = position.y;
-        gl_PointSize = (2.2 + aRand * 1.2) * uPR * (8.0 / -mv.z);
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      uniform vec3 uC1; uniform vec3 uC2;
-      varying float vFace; varying float vTw; varying float vY;
-      void main(){
-        vec2 c = gl_PointCoord - 0.5;
-        float d = length(c);
-        if (d > 0.5) discard;
-        float a = 1.0 - smoothstep(0.0, 0.5, d);
-        vec3 col = mix(uC2, uC1, clamp(vY * 0.25 + 0.5, 0.0, 1.0));
-        float alpha = a * mix(0.06, 0.85, pow(vFace, 1.6)) * vTw;
-        gl_FragColor = vec4(col, alpha);
-      }`
-  });
-  globe.add(new THREE.Points(dotGeo, dotMat));
+  const nightMap = tex('assets/earth_lights_2048.png', true);
+  const oceanMap = tex('assets/earth_specular_2048.jpg', false);
 
-  // Soft inner glow (back-faced sphere with fresnel rim)
+  const SUN = new THREE.Vector3(-0.55, 0.35, 0.75).normalize();
+  const earthVS = `
+    varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+    void main(){
+      vUv = uv;
+      vN = normalize(mat3(modelMatrix) * normal);
+      vec4 w = modelMatrix * vec4(position, 1.0);
+      vW = w.xyz;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`;
+  // Neon hologram: land glows cyan with bright coastlines, oceans see-through,
+  // city lights sparkle magenta, faint lat/long grid, neon rim. No clouds.
+  const earthFS = `
+    uniform sampler2D uNight; uniform sampler2D uOcean;
+    uniform vec3 uSun; uniform float uBack; uniform float uTime;
+    uniform vec3 uCyan; uniform vec3 uPink; uniform vec3 uViolet;
+    varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+    float land(vec2 uv){ return 1.0 - smoothstep(0.35, 0.65, texture2D(uOcean, uv).r); }
+    void main(){
+      vec3 n = normalize(vN);
+      vec3 v = normalize(cameraPosition - vW);
+      float L = land(vUv);
+      vec2 px = vec2(1.0/2048.0, 1.0/1024.0) * 2.0;
+      float edge = abs(land(vUv + vec2(px.x,0.0)) - land(vUv - vec2(px.x,0.0)))
+                 + abs(land(vUv + vec2(0.0,px.y)) - land(vUv - vec2(0.0,px.y)));
+      edge = clamp(edge, 0.0, 1.0);
+      float city = texture2D(uNight, vUv).r;
+      float ndl = dot(n, uSun);
+      float night = 1.0 - smoothstep(-0.25, 0.25, ndl);
+      // scan shimmer
+      float scan = 0.85 + 0.15 * sin(vUv.y * 380.0 + uTime * 2.0);
+      // lat/long grid
+      vec2 g = abs(fract(vec2(vUv.x * 24.0, vUv.y * 12.0)) - 0.5);
+      float grid = 1.0 - smoothstep(0.0, 0.035, min(g.x, g.y));
+      float fres = pow(1.0 - abs(dot(n, v)), 2.2);
+      vec3 col = uCyan * L * 0.55 * scan
+               + uCyan * edge * 1.6
+               + uPink * city * (0.35 + 0.9 * night) * 1.6
+               + uViolet * grid * 0.35
+               + mix(uCyan, uViolet, 0.5) * fres * 1.1;
+      float alpha = L * 0.32 * scan + edge * 0.9 + city * 0.6 + grid * 0.10 + fres * 0.7 + 0.03;
+      alpha = clamp(alpha, 0.0, 1.0);
+      if (uBack > 0.5) alpha *= 0.25;
+      gl_FragColor = vec4(col, alpha);
+    }`;
+  const C_CYAN = new THREE.Color(0x00f0ff), C_PINK = new THREE.Color(0xff3df2), C_VIOLET = new THREE.Color(0x8b5cf6);
+  const earthUniforms = [];
+  function earthMat(back) {
+    const u = { uNight: { value: nightMap }, uOcean: { value: oceanMap }, uSun: { value: SUN }, uBack: { value: back ? 1 : 0 },
+      uTime: { value: 0 }, uCyan: { value: C_CYAN }, uPink: { value: C_PINK }, uViolet: { value: C_VIOLET } };
+    earthUniforms.push(u);
+    return new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: back ? THREE.BackSide : THREE.FrontSide,
+      uniforms: u, vertexShader: earthVS, fragmentShader: earthFS
+    });
+  }
+  const seg = lowPower ? 64 : 112;
+  const earthGeo = new THREE.SphereGeometry(R, seg, seg);
+  const earthBack = new THREE.Mesh(earthGeo, earthMat(true)); earthBack.renderOrder = 1;
+  const earthFront = new THREE.Mesh(earthGeo, earthMat(false)); earthFront.renderOrder = 3;
+  globe.add(earthBack, earthFront);
+
+  // Outer atmosphere glow
   const rimMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
-    uniforms: { uC: { value: C_MAIN } },
+    uniforms: { uC: { value: new THREE.Color(0x22e6ff) } },
     vertexShader: `varying vec3 vN; varying vec3 vV;
       void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
     fragmentShader: `uniform vec3 uC; varying vec3 vN; varying vec3 vV;
-      void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(uC, f * 0.35); }`
+      void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.2); gl_FragColor = vec4(uC, f * 0.55); }`
   });
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 64, 64), rimMat));
-  const rimMesh = scene.children[scene.children.length - 1];
+  const rimMesh = new THREE.Mesh(new THREE.SphereGeometry(R * 1.13, 64, 64), rimMat);
+  scene.add(rimMesh);
 
   // ---------- Data arcs ----------
   function randOnSphere() {
@@ -124,17 +148,18 @@ function init() {
           float tail = 0.35;
           float x = (uHead - vT) / tail;
           float a = (x >= 0.0 && x <= 1.0) ? (1.0 - x) : 0.0;
-          float base = 0.07;
+          float base = 0.05;
           gl_FragColor = vec4(uC, max(a * 0.9, base));
         }`
     });
     const line = new THREE.Line(geo, mat);
+    line.renderOrder = 5;
     globe.add(line);
     // endpoint markers
     [a, b].forEach(p => {
       const m = new THREE.Mesh(new THREE.CircleGeometry(0.035, 16),
         new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.9 }));
-      m.position.copy(p.clone().multiplyScalar(1.005)); m.lookAt(p.clone().multiplyScalar(2));
+      m.position.copy(p.clone().multiplyScalar(1.02)); m.lookAt(p.clone().multiplyScalar(2)); m.renderOrder = 5;
       globe.add(m);
     });
     arcs.push({ mat, speed: 0.22 + Math.random() * 0.18, offset: Math.random() * 3 });
@@ -212,14 +237,14 @@ function init() {
   document.addEventListener('visibilitychange', () => { running = !document.hidden; });
 
   const clock = new THREE.Clock();
-  globe.rotation.set(0.35, 0, 0.12);
+  globe.rotation.set(0.25, 0, 0.41);
 
   function update(t, dt) {
     pointer.lerp(target, 0.05);
-    dotMat.uniforms.uTime.value = t;
+    earthUniforms.forEach(u => { u.uTime.value = t; });
     waveMat.uniforms.uTime.value = t;
-    globe.rotation.y += dt * 0.08;
-    globe.rotation.x += ((0.35 + pointer.y * 0.12) - globe.rotation.x) * 0.03;
+    globe.rotation.y += dt * 0.05;
+    globe.rotation.x += ((0.25 + pointer.y * 0.12) - globe.rotation.x) * 0.03;
     arcs.forEach(a => { a.mat.uniforms.uHead.value = ((t * a.speed + a.offset) % 1.8) - 0.2; });
     const ang = t * 0.35;
     node.position.set(Math.cos(ang) * ringR, Math.sin(ang) * ringR, 0);
