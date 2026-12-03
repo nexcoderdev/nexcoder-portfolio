@@ -78,7 +78,7 @@ a{color:inherit;text-decoration:none}
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px clamp(20px,6vw,80px) 80px;overflow:hidden}
 #hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y}
 .hero-fallback{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .6s;
-  background:radial-gradient(circle at 70% 45%,rgba(0,240,255,.35),transparent 30%),radial-gradient(circle at 75% 55%,rgba(255,43,214,.3),transparent 35%)}
+  background:radial-gradient(circle at 72% 48%,rgba(125,211,252,.22),transparent 32%),radial-gradient(circle at 76% 54%,rgba(165,180,252,.16),transparent 38%)}
 .no-webgl .hero-fallback{opacity:1}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,var(--bg));z-index:1;pointer-events:none}
 .hero-content{position:relative;z-index:2;max-width:900px;pointer-events:none}
@@ -251,3 +251,7 @@ a{color:inherit;text-decoration:none}
 .cf-status{text-align:center;font-size:13px;min-height:1.2em;color:var(--cyan)}
 .cf-status.err{color:var(--magenta)}
 .project-links span{color:var(--muted,#8a94a6);opacity:.8}
+
+/* Professional pass (2026-12-03): calmer background */
+.scanlines{display:none}
+.grid-floor{opacity:.35}
