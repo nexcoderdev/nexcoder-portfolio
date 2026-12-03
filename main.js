@@ -23,7 +23,7 @@
 
   // Typed role
   var typed = document.getElementById('typed');
-  var words = ['Developer', 'Web Builder', 'Problem Solver', 'Developer'];
+  var words = ['AI Automation Developer', 'Workflow Builder', 'Problem Solver', 'AI Automation Developer'];
   if (typed && !reduce) {
     var wi = 0, ci = words[0].length, deleting = true, pause = 1600;
     setTimeout(function tick() {

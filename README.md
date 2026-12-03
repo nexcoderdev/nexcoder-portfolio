@@ -6,7 +6,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
 
-Personal portfolio of **Rakesh (NEXCODER)**: a fast, single-page site with an interactive 3D hero, a terminal-style UI and a working contact form.
+Personal portfolio of **Rakesh (NEXCODER)**: a fast, single-page site for an AI automation developer, with an interactive 3D hero, a terminal-style UI and a working contact form.
 
 🔗 **Live:** https://nexcoder.pages.dev
 

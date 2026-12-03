@@ -250,3 +250,4 @@ a{color:inherit;text-decoration:none}
 .contact-form .hp{display:none}
 .cf-status{text-align:center;font-size:13px;min-height:1.2em;color:var(--cyan)}
 .cf-status.err{color:var(--magenta)}
+.project-links span{color:var(--muted,#8a94a6);opacity:.8}
