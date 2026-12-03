@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>NEXCODER | Developer Portfolio</title>
+  <meta name="description" content="NEXCODER is the portfolio of Rakesh, a developer from India building fast, interactive web experiences with JavaScript, React, Node.js and Python." />
+  <link rel="canonical" href="https://nexcoder.pages.dev/" />
+  <meta name="theme-color" content="#05060f" />
+  <meta property="og:title" content="NEXCODER | Developer Portfolio" />
+  <meta property="og:url" content="https://nexcoder.pages.dev/" />
+  <meta property="og:site_name" content="NEXCODER" />
+  <meta property="og:description" content="NEXCODER: portfolio of Rakesh, a developer from India building fast, interactive web experiences." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f0ff'/%3E%3Cstop offset='1' stop-color='%23ff2bd6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2305060f'/%3E%3Cpath d='M32 6 L56 20 L56 44 L32 58 L8 44 L8 20 Z' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='monospace' font-weight='700' font-size='24' fill='url(%23g)'%3EN%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <noscript><style>.reveal{opacity:1;transform:none;filter:none}</style></noscript>
+</head>
+<body>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="grid-floor" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a href="#top" class="logo" aria-label="NEXCODER home"><span class="logo-hex">N</span><span class="logo-text">NEXCODER<span class="blink">_</span></span></a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#about"><span>01</span>About</a>
+      <a href="#skills"><span>02</span>Skills</a>
+      <a href="#projects"><span>03</span>Projects</a>
+      <a href="#contact"><span>04</span>Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-fallback" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="hero-tag mono"><span class="pulse"></span> SYSTEM ONLINE · INDIA · IST</p>
+        <h1 class="glitch" data-text="NEXCODER">NEXCODER</h1>
+        <p class="hero-role mono">&gt; Rakesh <span class="accent">—</span> <span class="role-word">Developer</span><span class="caret">|</span></p>
+        <p class="hero-tagline">I design and build fast, interactive web experiences, from clean interfaces to the code that powers them.</p>
+        <div class="hero-cta">
+          <a href="#projects" class="btn btn-primary magnetic"><span>View Projects</span></a>
+          <a href="#contact" class="btn btn-ghost magnetic"><span>Get in Touch</span></a>
+        </div>
+      </div>
+      <div class="hero-hud mono" aria-hidden="true">
+        <div>LAT 20.59°N</div><div>LON 78.96°E</div><div id="fps">RENDER · OK</div>
+      </div>
+      <a href="#about" class="scroll-hint mono" aria-label="Scroll to About"><span></span>SCROLL</a>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+      <div class="section-head reveal">
+        <span class="mono idx">01 //</span>
+        <h2 class="glitch-sm" data-text="About">About</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p class="about-kicker mono">Rakesh — Developer</p>
+          <p class="lead">Hi, I'm <strong>Rakesh</strong>, a developer from India who enjoys turning ideas into products people actually like using.</p>
+          <p>I work across the stack: building responsive front ends, writing APIs, and automating the boring parts with scripts. I care about performance, accessible design and code that is easy for the next person to read.</p>
+          <p>When I'm not shipping features, I'm exploring new tools, experimenting with 3D on the web, and learning something new every week.</p>
+        </div>
+        <div class="about-card holo-card reveal tilt">
+          <div class="holo-sheen"></div>
+          <div class="mono card-label">// PROFILE.json</div>
+<pre class="code"><span class="k">{</span>
+  <span class="p">"brand"</span>: <span class="s">"NEXCODER"</span>,
+  <span class="p">"name"</span>: <span class="s">"Rakesh"</span>,
+  <span class="p">"role"</span>: <span class="s">"Developer"</span>,
+  <span class="p">"based"</span>: <span class="s">"India"</span>,
+  <span class="p">"focus"</span>: [<span class="s">"Web"</span>, <span class="s">"APIs"</span>, <span class="s">"Automation"</span>],
+  <span class="p">"status"</span>: <span class="s">"Open to work"</span>
+<span class="k">}</span></pre>
+          <div class="stats">
+            <div><b data-count="3">3</b><span>Projects</span></div>
+            <div><b data-count="7">7</b><span>Core skills</span></div>
+            <div><b>∞</b><span>Curiosity</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="section" id="skills">
+      <div class="section-head reveal">
+        <span class="mono idx">02 //</span>
+        <h2 class="glitch-sm" data-text="Skills">Skills</h2>
+        <span class="placeholder-badge mono">PLACEHOLDER · edit later</span>
+      </div>
+      <!-- PLACEHOLDER: edit the skills and levels below (data-level is 0-100) -->
+      <div class="skills-grid">
+        <div class="skill holo-card reveal" data-level="85"><span class="skill-ico">&lt;/&gt;</span><h3>HTML</h3><div class="bar"><i></i></div><span class="mono lvl">85%</span></div>
+        <div class="skill holo-card reveal" data-level="80"><span class="skill-ico">{ }</span><h3>CSS</h3><div class="bar"><i></i></div><span class="mono lvl">80%</span></div>
+        <div class="skill holo-card reveal" data-level="80"><span class="skill-ico">JS</span><h3>JavaScript</h3><div class="bar"><i></i></div><span class="mono lvl">80%</span></div>
+        <div class="skill holo-card reveal" data-level="70"><span class="skill-ico">⚛</span><h3>React</h3><div class="bar"><i></i></div><span class="mono lvl">70%</span></div>
+        <div class="skill holo-card reveal" data-level="65"><span class="skill-ico">⬢</span><h3>Node.js</h3><div class="bar"><i></i></div><span class="mono lvl">65%</span></div>
+        <div class="skill holo-card reveal" data-level="70"><span class="skill-ico">Py</span><h3>Python</h3><div class="bar"><i></i></div><span class="mono lvl">70%</span></div>
+        <div class="skill holo-card reveal" data-level="75"><span class="skill-ico">⎇</span><h3>Git</h3><div class="bar"><i></i></div><span class="mono lvl">75%</span></div>
+      </div>
+      <p class="note mono reveal">* Skill levels are placeholders and will be updated.</p>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="section" id="projects">
+      <div class="section-head reveal">
+        <span class="mono idx">03 //</span>
+        <h2 class="glitch-sm" data-text="Projects">Projects</h2>
+        <span class="placeholder-badge mono">PLACEHOLDER</span>
+      </div>
+      <!-- PLACEHOLDER: replace these three cards with real projects -->
+      <div class="projects-grid">
+        <article class="project holo-card reveal tilt">
+          <div class="holo-sheen"></div>
+          <div class="project-visual v1" aria-hidden="true"><span class="mono">PRJ_01</span></div>
+          <div class="project-body">
+            <h3>Project One</h3>
+            <p>A responsive web app placeholder. Describe what it does, the problem it solves and your role here.</p>
+            <ul class="tags mono"><li>React</li><li>Node.js</li><li>CSS</li></ul>
+            <div class="project-links mono"><a href="#">Live ↗</a><a href="#">Code ↗</a></div>
+          </div>
+        </article>
+        <article class="project holo-card reveal tilt">
+          <div class="holo-sheen"></div>
+          <div class="project-visual v2" aria-hidden="true"><span class="mono">PRJ_02</span></div>
+          <div class="project-body">
+            <h3>Project Two</h3>
+            <p>An API or backend service placeholder. Add a short summary, key features and results.</p>
+            <ul class="tags mono"><li>Python</li><li>REST</li><li>Git</li></ul>
+            <div class="project-links mono"><a href="#">Live ↗</a><a href="#">Code ↗</a></div>
+          </div>
+        </article>
+        <article class="project holo-card reveal tilt">
+          <div class="holo-sheen"></div>
+          <div class="project-visual v3" aria-hidden="true"><span class="mono">PRJ_03</span></div>
+          <div class="project-body">
+            <h3>Project Three</h3>
+            <p>An interactive front-end experiment placeholder. Swap in a real project with a link and screenshot.</p>
+            <ul class="tags mono"><li>JavaScript</li><li>HTML</li><li>Three.js</li></ul>
+            <div class="project-links mono"><a href="#">Live ↗</a><a href="#">Code ↗</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section contact" id="contact">
+      <div class="section-head reveal">
+        <span class="mono idx">04 //</span>
+        <h2 class="glitch-sm" data-text="Contact">Contact</h2>
+      </div>
+      <div class="contact-card holo-card reveal">
+        <div class="holo-sheen"></div>
+        <p class="mono card-label">// OPEN CHANNEL</p>
+        <h3 class="contact-title">Let's build something together.</h3>
+        <p>Have a project, a role or just want to say hi? Send a message.</p>
+        <form class="contact-form" id="contact-form" action="https://formsubmit.co/ajax/rakeshautomp+formsubmit@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="New message from nexcoder.pages.dev">
+          <input type="hidden" name="_template" value="table">
+          <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+          <div class="cf-row">
+            <input type="text" name="name" placeholder="Your name" required>
+            <input type="email" name="email" placeholder="Your email" required>
+          </div>
+          <textarea name="message" rows="5" placeholder="Your message" required></textarea>
+          <button type="submit" class="btn btn-primary magnetic"><span>Send Message</span></button>
+          <p class="cf-status mono" id="cf-status" aria-live="polite"></p>
+        </form>
+        <div class="socials mono">
+          <a href="https://github.com/nexcoderdev" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
+          <a href="#" aria-label="LinkedIn (placeholder)">LinkedIn</a>
+          <a href="#" aria-label="X / Twitter (placeholder)">X / Twitter</a>
+          <a href="#" aria-label="Instagram (placeholder)">Instagram</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer mono">
+    <span>© <span id="year"></span> NEXCODER · Rakesh · Built with HTML, CSS, JS &amp; Three.js</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <script src="main.js"></script>
+  <script type="module" src="hero3d.js"></script>
+</body>
+</html>
