@@ -255,3 +255,42 @@ a{color:inherit;text-decoration:none}
 /* Professional pass (2026-12-03): calmer background */
 .scanlines{display:none}
 .grid-floor{opacity:.35}
+
+/* ===== v2 upgrade: React Bits / Uiverse / 21st.dev inspired ===== */
+.scroll-progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));box-shadow:0 0 10px var(--cyan);pointer-events:none}
+.spark-layer{position:fixed;inset:0;width:100vw;height:100vh;z-index:95;pointer-events:none}
+
+/* Decrypt text (React Bits DecryptedText) */
+.decrypt.scrambling::before,.decrypt.scrambling::after{display:none}
+
+/* Spotlight border (React Bits SpotlightCard / 21st GlowingEffect) */
+.holo-card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;padding:1px;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(0,240,255,.9),rgba(255,43,214,.6) 40%,transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.holo-card:hover::after{opacity:1}
+
+/* Animated gradient border button (Uiverse) */
+.btn-border{border:none!important;background:rgba(5,6,15,.6)!important;isolation:isolate}
+.btn-border::before{content:"";position:absolute;inset:-150%;z-index:-2;background:conic-gradient(from 0deg,var(--cyan),var(--violet),var(--magenta),var(--lime),var(--cyan));animation:spin 4s linear infinite}
+.btn-border::after{content:"";position:absolute;inset:1.5px;z-index:-1;border-radius:11px;background:rgba(7,9,22,.92);transition:background .25s}
+.btn-border:hover::after{background:rgba(12,16,40,.85)}
+
+/* Tech marquee (21st.dev Marquee) */
+.marquee{position:relative;overflow:hidden;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(10,13,31,.55);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee-track{display:flex;gap:56px;width:max-content;animation:marquee 32s linear infinite;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.marquee-track span{white-space:nowrap;display:inline-flex;align-items:center;gap:56px}
+.marquee-track span::after{content:"◆";color:var(--cyan);font-size:9px}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* New project visuals + badges */
+.v4::before{background:conic-gradient(from 45deg,#ffb35c,#ff2bd6,#05060f,#ffb35c)}
+.v5::before{background:conic-gradient(from 270deg,#5cf27a,#ffd23f,#05060f,#5cf27a)}
+.badge{display:inline-block;font-size:10px;letter-spacing:.15em;padding:3px 9px;border-radius:999px;margin-bottom:10px}
+.badge.live{color:var(--lime);border:1px solid rgba(182,255,59,.5);background:rgba(182,255,59,.08)}
+.badge.wip{color:#ffd23f;border:1px solid rgba(255,210,63,.5);background:rgba(255,210,63,.08)}
+@media (min-width:1101px){.projects-grid .project:nth-child(4),.projects-grid .project:nth-child(5){grid-column:span 1}}
+
+@media (prefers-reduced-motion:reduce){.marquee-track,.btn-border::before{animation:none}.spark-layer{display:none}}

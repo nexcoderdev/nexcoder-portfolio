@@ -20,6 +20,8 @@
   <noscript><style>.reveal{opacity:1;transform:none;filter:none}</style></noscript>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <canvas class="spark-layer" aria-hidden="true"></canvas>
   <div class="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-ring" aria-hidden="true"></div>
   <div class="scanlines" aria-hidden="true"></div>
@@ -43,12 +45,12 @@
       <div class="hero-fallback" aria-hidden="true"></div>
       <div class="hero-content">
         <p class="hero-tag mono"><span class="pulse"></span> SYSTEM ONLINE · INDIA · IST</p>
-        <h1 class="glitch" data-text="NEXCODER">NEXCODER</h1>
-        <p class="hero-role mono">&gt; Rakesh <span class="accent">—</span> <span class="role-word">AI Automation Developer</span><span class="caret">|</span></p>
+        <h1 class="glitch decrypt" data-text="NEXCODER">NEXCODER</h1>
+        <p class="hero-role mono">&gt; Rakesh <span class="accent">—</span> <span class="role-word" id="typed">AI Automation Developer</span><span class="caret">|</span></p>
         <p class="hero-tagline">I build AI-powered automations and fast web experiences that save hours of repetitive work.</p>
         <div class="hero-cta">
           <a href="#projects" class="btn btn-primary magnetic"><span>View Projects</span></a>
-          <a href="#contact" class="btn btn-ghost magnetic"><span>Get in Touch</span></a>
+          <a href="#contact" class="btn btn-ghost btn-border magnetic"><span>Get in Touch</span></a>
         </div>
       </div>
       <div class="hero-hud mono" aria-hidden="true">
@@ -56,6 +58,14 @@
       </div>
       <a href="#about" class="scroll-hint mono" aria-label="Scroll to About"><span></span>SCROLL</a>
     </section>
+
+    <!-- STACK MARQUEE -->
+    <div class="marquee" aria-label="Tools I work with">
+      <div class="marquee-track mono">
+        <span>OpenAI</span><span>Python</span><span>FFmpeg</span><span>Next.js</span><span>Three.js</span><span>Cloudflare</span><span>Vercel</span><span>Neon Postgres</span><span>GitHub Actions</span><span>Prompt Engineering</span>
+        <span aria-hidden="true">OpenAI</span><span aria-hidden="true">Python</span><span aria-hidden="true">FFmpeg</span><span aria-hidden="true">Next.js</span><span aria-hidden="true">Three.js</span><span aria-hidden="true">Cloudflare</span><span aria-hidden="true">Vercel</span><span aria-hidden="true">Neon Postgres</span><span aria-hidden="true">GitHub Actions</span><span aria-hidden="true">Prompt Engineering</span>
+      </div>
+    </div>
 
     <!-- ABOUT -->
     <section class="section" id="about">
@@ -82,7 +92,7 @@
   <span class="p">"status"</span>: <span class="s">"Open to work"</span>
 <span class="k">}</span></pre>
           <div class="stats">
-            <div><b data-count="3">3</b><span>Projects</span></div>
+            <div><b data-count="5">5</b><span>Projects</span></div>
             <div><b data-count="8">8</b><span>Core skills</span></div>
             <div><b>∞</b><span>Curiosity</span></div>
           </div>
@@ -140,9 +150,31 @@
           <div class="project-visual v3" aria-hidden="true"><span class="mono">PRJ_03</span></div>
           <div class="project-body">
             <h3>NEXCODER Portfolio</h3>
-            <p>This site: a realistic 3D Earth hero in Three.js, deployed on Cloudflare Pages with a serverless contact form and no build step.</p>
+            <p>This site: a neon 3D Earth hero in Three.js, deployed on Cloudflare Pages with a serverless contact form and no build step.</p>
             <ul class="tags mono"><li>JavaScript</li><li>Three.js</li><li>Cloudflare</li></ul>
-            <div class="project-links mono"><a href="https://nexcoder.pages.dev" target="_blank" rel="noopener">Live ↗</a><a href="https://github.com/nexcoderdev/nexcoder-portfolio" target="_blank" rel="noopener">Code ↗</a></div>
+            <div class="project-links mono"><a href="https://nexcoder.pages.dev" target="_blank" rel="noopener noreferrer">Live ↗</a><a href="https://github.com/nexcoderdev/nexcoder-portfolio" target="_blank" rel="noopener noreferrer">Code ↗</a></div>
+          </div>
+        </article>
+        <article class="project holo-card reveal tilt">
+          <div class="holo-sheen"></div>
+          <div class="project-visual v4" aria-hidden="true"><span class="mono">PRJ_04</span></div>
+          <div class="project-body">
+            <span class="badge live mono">● LIVE</span>
+            <h3>PrepSutra</h3>
+            <p>Directory of every free Hindi exam-prep website in one place, with an admin panel and automated daily health checks that flag dead sites.</p>
+            <ul class="tags mono"><li>Next.js</li><li>Neon</li><li>Vercel</li><li>GitHub Actions</li></ul>
+            <div class="project-links mono"><a href="https://prepsutra-web.vercel.app" target="_blank" rel="noopener noreferrer">Live ↗</a></div>
+          </div>
+        </article>
+        <article class="project holo-card reveal tilt">
+          <div class="holo-sheen"></div>
+          <div class="project-visual v5" aria-hidden="true"><span class="mono">PRJ_05</span></div>
+          <div class="project-body">
+            <span class="badge wip mono">◐ IN PROGRESS</span>
+            <h3>Gully Cricket</h3>
+            <p>One-tap street-cricket mobile game with timing-based batting, target-chase levels, coins and bat skins. Headed to the Indus Appstore.</p>
+            <ul class="tags mono"><li>HTML5 Canvas</li><li>WebAudio</li><li>Android</li></ul>
+            <div class="project-links mono"><span>Coming soon</span></div>
           </div>
         </article>
       </div>
@@ -164,15 +196,15 @@
           <input type="hidden" name="_template" value="table">
           <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
           <div class="cf-row">
-            <input type="text" name="name" placeholder="Your name" required>
-            <input type="email" name="email" placeholder="Your email" required>
+            <input type="text" name="name" placeholder="Your name" required maxlength="80" autocomplete="name">
+            <input type="email" name="email" placeholder="Your email" required maxlength="120" autocomplete="email">
           </div>
-          <textarea name="message" rows="5" placeholder="Your message" required></textarea>
+          <textarea name="message" rows="5" placeholder="Your message" required minlength="10" maxlength="3000"></textarea>
           <button type="submit" class="btn btn-primary magnetic"><span>Send Message</span></button>
           <p class="cf-status mono" id="cf-status" aria-live="polite"></p>
         </form>
         <div class="socials mono">
-          <a href="https://github.com/nexcoderdev" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
+          <a href="https://github.com/nexcoderdev" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GitHub</a>
         </div>
       </div>
     </section>
