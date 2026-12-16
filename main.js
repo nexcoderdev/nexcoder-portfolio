@@ -13,13 +13,20 @@
   function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 30); }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  toggle.addEventListener('click', function () {
-    var open = links.classList.toggle('open');
+  var backdrop = document.createElement('div');
+  backdrop.className = 'nav-backdrop';
+  document.body.appendChild(backdrop);
+  function setMenu(open) {
+    links.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  links.addEventListener('click', function (e) {
-    if (e.target.closest('a')) { links.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
-  });
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  toggle.addEventListener('click', function () { setMenu(!links.classList.contains('open')); });
+  links.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  backdrop.addEventListener('click', function () { setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', function () { if (innerWidth > 720) setMenu(false); });
 
   // Typed role
   var typed = document.getElementById('typed');
@@ -152,7 +159,7 @@
 
   // Click spark (React Bits ClickSpark)
   var cv=document.querySelector('.spark-layer');
-  if(cv&&!reduce){
+  if(false&&cv&&!reduce){
     var ctx=cv.getContext('2d'),sparks=[],dpr=Math.min(devicePixelRatio||1,2),running=false;
     function size(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
     size();addEventListener('resize',size);

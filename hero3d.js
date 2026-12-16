@@ -43,8 +43,8 @@ function init() {
     t.anisotropy = Math.min(8, maxAniso);
     return t;
   }
-  const nightMap = tex('assets/earth_lights_2048.png', true);
-  const oceanMap = tex('assets/earth_specular_2048.jpg', false);
+  const nightMap = tex('assets/earth_lights_2048.webp', true);
+  const oceanMap = tex('assets/earth_specular_2048.webp', false);
 
   const SUN = new THREE.Vector3(-0.55, 0.35, 0.75).normalize();
   const earthVS = `
@@ -217,19 +217,77 @@ function init() {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     if (w > 900) place(3.4, 0.15, 1);
     else if (w > 720) place(2.4, 0.6, 0.8);
-    else place(0, 2.4, 0.68);
+    else {
+      // Phone: fit the Earth between the nav bar and the hero text, never under the logo.
+      const unitsPerPx = (2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / h;
+      const content = hero.querySelector('.hero-content');
+      const top = content ? content.getBoundingClientRect().top - hero.getBoundingClientRect().top : h * 0.55;
+      const rimPx = Math.max(80, Math.min(w * 0.44, h * 0.23, (top - 78 - 14) / 2)); // outer glow radius in px
+      const s = (rimPx * unitsPerPx) / (R * 1.13);
+      const centerPx = 78 + rimPx;                           // below the nav
+      place(0, (h / 2 - centerPx) * unitsPerPx, s);
+    }
     wave.visible = w > 720;
   }
   window.addEventListener('resize', resize);
   resize();
 
-  // ---------- Gentle pointer parallax ----------
+  // ---------- Pointer parallax + drag-to-rotate Earth (mouse & touch) ----------
   const pointer = new THREE.Vector2(0, 0), target = new THREE.Vector2(0, 0);
-  window.addEventListener('pointermove', e => {
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const raycaster = new THREE.Raycaster();
+  const hitSphere = new THREE.Mesh(new THREE.SphereGeometry(R * 1.08, 24, 24), new THREE.MeshBasicMaterial({ visible: false }));
+  globe.add(hitSphere);
+  const ndc = new THREE.Vector2();
+  function hitsGlobe(x, y) {
     const r = canvas.getBoundingClientRect();
-    target.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  }, { passive: true });
-  hero.addEventListener('pointerleave', () => target.set(0, 0));
+    ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    return raycaster.intersectObject(hitSphere, false).length > 0;
+  }
+  const drag = { on: false, id: null, x: 0, y: 0, vx: 0, vy: 0, tiltX: 0.25, last: 0 };
+  // Touch: claim the gesture only when it starts on the Earth, so the page still scrolls elsewhere.
+  canvas.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    if (e.touches.length === 1 && hitsGlobe(t.clientX, t.clientY)) e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('pointerdown', e => {
+    if (!hitsGlobe(e.clientX, e.clientY)) return;
+    drag.on = true; drag.id = e.pointerId; drag.x = e.clientX; drag.y = e.clientY; drag.vx = drag.vy = 0; drag.last = performance.now();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    hero.classList.add('globe-dragging');
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag.on) {
+      if (e.pointerType === 'mouse') canvas.style.cursor = hitsGlobe(e.clientX, e.clientY) ? 'grab' : '';
+      return;
+    }
+    if (e.pointerId !== drag.id) return;
+    const r = canvas.getBoundingClientRect();
+    const k = 5.5 / Math.max(320, Math.min(r.width, r.height));
+    const dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
+    drag.x = e.clientX; drag.y = e.clientY;
+    globe.rotation.y += dx;
+    drag.tiltX = Math.max(-0.9, Math.min(0.9, drag.tiltX + dy));
+    const now = performance.now(), dtm = Math.max(1, now - drag.last); drag.last = now;
+    drag.vx = dx / dtm * 16; drag.vy = dy / dtm * 16;
+  });
+  function endDrag(e) {
+    if (!drag.on || (e && e.pointerId !== drag.id)) return;
+    drag.on = false; drag.id = null;
+    hero.classList.remove('globe-dragging');
+    if (performance.now() - drag.last > 80) { drag.vx = drag.vy = 0; }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+  if (finePointer) {
+    window.addEventListener('pointermove', e => {
+      const r = canvas.getBoundingClientRect();
+      target.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => target.set(0, 0));
+  }
 
   // ---------- Loop ----------
   let visible = true, running = true;
@@ -243,8 +301,14 @@ function init() {
     pointer.lerp(target, 0.05);
     earthUniforms.forEach(u => { u.uTime.value = t; });
     waveMat.uniforms.uTime.value = t;
-    globe.rotation.y += dt * 0.05;
-    globe.rotation.x += ((0.25 + pointer.y * 0.12) - globe.rotation.x) * 0.03;
+    if (!drag.on) {
+      // inertia after a flick, then ease back to the gentle auto-spin
+      globe.rotation.y += drag.vx + dt * 0.05;
+      drag.tiltX = Math.max(-0.9, Math.min(0.9, drag.tiltX + drag.vy));
+      drag.vx *= 0.94; drag.vy *= 0.94;
+      if (Math.abs(drag.vx) < 0.0002 && Math.abs(drag.vy) < 0.0002) drag.tiltX += (0.25 - drag.tiltX) * 0.01;
+    }
+    globe.rotation.x += ((drag.tiltX + pointer.y * 0.12) - globe.rotation.x) * (drag.on ? 0.35 : 0.06);
     arcs.forEach(a => { a.mat.uniforms.uHead.value = ((t * a.speed + a.offset) % 1.8) - 0.2; });
     const ang = t * 0.35;
     node.position.set(Math.cos(ang) * ringR, Math.sin(ang) * ringR, 0);
@@ -264,6 +328,7 @@ function init() {
   if (reduce) {
     update(2.0, 0);
     window.addEventListener('resize', () => update(2.0, 0));
+    canvas.addEventListener('pointermove', () => { if (drag.on) { drag.vx = drag.vy = 0; update(2.0, 0); } });
   } else {
     frame();
   }

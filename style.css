@@ -294,3 +294,45 @@ a{color:inherit;text-decoration:none}
 @media (min-width:1101px){.projects-grid .project:nth-child(4),.projects-grid .project:nth-child(5){grid-column:span 1}}
 
 @media (prefers-reduced-motion:reduce){.marquee-track,.btn-border::before{animation:none}.spark-layer{display:none}}
+
+/* ===== v3 polish (2026-12-16): phone-first, calmer, professional ===== */
+html{-webkit-tap-highlight-color:transparent}
+#hero-canvas{-webkit-user-select:none;user-select:none}
+.globe-dragging #hero-canvas{cursor:grabbing!important}
+/* Title: keep the gradient, drop the constant glitch flicker */
+.glitch::before,.glitch::after{display:none!important}
+.glitch{filter:drop-shadow(0 0 18px rgba(0,240,255,.25))}
+.spark-layer{display:none!important}
+/* Hover-only effects must not stick on touch screens */
+@media (hover:none){
+  .holo-card:hover::after{opacity:0}
+  .holo-sheen{display:none}
+  .btn-primary:hover::before{left:-120%}
+  .marquee:hover .marquee-track{animation-play-state:running}
+}
+.btn:active{transform:scale(.98)}
+.nav{padding-left:max(clamp(18px,4vw,48px),env(safe-area-inset-left));padding-right:max(clamp(18px,4vw,48px),env(safe-area-inset-right))}
+@media (max-width:720px){
+  .grid-floor{animation:none}
+  body.menu-open{overflow:hidden}
+  .nav-links{box-shadow:-20px 0 60px rgba(0,0,0,.6)}
+  .nav-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:49;opacity:0;pointer-events:none;transition:opacity .3s}
+  body.menu-open .nav-backdrop{opacity:1;pointer-events:auto}
+  .hero{min-height:100svh;padding:96px 20px calc(72px + env(safe-area-inset-bottom))}
+  .hero-tagline{font-size:15px}
+  .hero-cta{margin-top:26px;gap:12px}
+  .btn{padding:14px 18px;font-size:13px}
+  .section{padding:72px 20px}
+  .section-head{margin-bottom:32px}
+  .contact-form input,.contact-form textarea{font-size:16px}
+  .contact-form button{align-self:stretch}
+  .marquee-track{gap:36px;font-size:12px}
+  .marquee-track span{gap:36px}
+  .scroll-hint{display:none}
+}
+.hero-fallback{pointer-events:none}
+@media (max-width:720px){
+  .nav-links{background:#070914}
+  body.menu-open .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:#05060f}
+}
+.glitch{font-size:clamp(38px,8.4vw,100px)}
