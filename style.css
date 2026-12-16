@@ -342,3 +342,36 @@ html{-webkit-tap-highlight-color:transparent}
 .grid-floor{display:none}
 .hero::after{background:linear-gradient(transparent,rgba(5,6,15,.35))}
 .marquee{background:rgba(6,8,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* ===== Live threat feed ticker (2026-12-16) ===== */
+.threat-feed{position:fixed;left:0;right:0;bottom:0;z-index:45;height:34px;padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box;
+  display:flex;align-items:stretch;background:rgba(6,8,22,.55);backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);
+  border-top:1px solid rgba(0,240,255,.16);transform:translateY(110%);transition:transform .6s cubic-bezier(.2,.8,.2,1);font-size:12px}
+.threat-feed::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,240,255,.7),rgba(255,43,214,.5),transparent);opacity:.7}
+.threat-feed.ready{transform:none}
+.tf-label{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px 0 16px;color:#ff5a7a;letter-spacing:.18em;font-size:11px;font-weight:600;border-right:1px solid rgba(0,240,255,.14);background:rgba(255,40,90,.06)}
+.tf-label-x{color:var(--muted);font-weight:400}
+.tf-dot{width:7px;height:7px;border-radius:50%;background:#ff3b6b;box-shadow:0 0 10px #ff3b6b;animation:tfPulse 1.6s ease-in-out infinite}
+@keyframes tfPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.tf-viewport{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent)}
+.tf-track{display:flex;width:max-content;height:100%;animation:tfScroll var(--tf-dur,80s) linear infinite}
+.tf-group{display:flex;align-items:center;flex:none}
+@keyframes tfScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.threat-feed:hover .tf-track,.threat-feed.paused .tf-track{animation-play-state:paused}
+.tf-item{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;color:#d6dbf5;text-decoration:none;padding:0 4px;height:100%}
+.tf-item:hover .tf-title{color:#fff;text-shadow:0 0 10px rgba(0,240,255,.5)}
+.tf-src{color:var(--cyan);font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.tf-title{font-family:var(--font-body);font-size:13px;letter-spacing:.01em;transition:color .2s}
+.tf-time{color:var(--muted);font-size:10px}
+.tf-sep{color:rgba(255,43,214,.55);font-size:8px;padding:0 18px}
+body.has-feed{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+body.has-feed .scroll-hint{bottom:56px}
+body.has-feed .hero-hud{bottom:64px}
+@media (max-width:720px){
+  .threat-feed{height:32px}
+  .tf-label{padding:0 10px 0 12px;font-size:10px}
+  .tf-label-x{display:none}
+  .tf-title{font-size:12.5px}
+  body.has-feed{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.tf-viewport{overflow-x:auto}}
