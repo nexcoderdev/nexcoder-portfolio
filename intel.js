@@ -10,7 +10,7 @@
     india: { url: API + '?cat=india', scan: 'scanning 8 Indian tech & cyber feeds' }
   };
   var KEY = 'nx-intel-v3-', TABKEY = 'nx-intel-tab', MAX_AGE = 20 * 60 * 1000, MINKEY = 'nx-intel-min';
-  var IDLE = 7000, STEP = 5500;
+  
   var box = document.getElementById('ai-intel');
   if (!box) return;
   var view = box.querySelector('.ai-view'), track = box.querySelector('.ai-track');
@@ -96,29 +96,35 @@
     t.addEventListener('click', function (e) { e.stopPropagation(); setTab(t.getAttribute('data-cat')); });
   });
 
-  // ---------- gentle auto-advance that never fights the finger ----------
-  var lastTouch = Date.now(), holding = false, hovering = false, autoAt = 0;
+  // ---------- continuous auto-scroll: pauses under the finger, resumes right after release ----------
+  var lastTouch = 0, holding = false, hovering = false, autoAt = 0, acc = 0, lastT = 0, endWait = 0;
+  var SPEED = 24, RESUME = 1200;
   function poke() { lastTouch = Date.now(); }
   view.addEventListener('touchstart', function () { holding = true; poke(); }, { passive: true });
   view.addEventListener('touchend', function () { holding = false; poke(); }, { passive: true });
   view.addEventListener('touchcancel', function () { holding = false; poke(); }, { passive: true });
   view.addEventListener('wheel', poke, { passive: true });
   view.addEventListener('pointerdown', poke, { passive: true });
-  view.addEventListener('focusin', poke);
-  view.addEventListener('scroll', function () { if (Date.now() - autoAt > 900) poke(); }, { passive: true });
+  view.addEventListener('scroll', function () { if (Date.now() - autoAt > 120) { poke(); acc = view.scrollTop; } }, { passive: true });
   view.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hovering = true; });
   view.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hovering = false; });
-  function advance() {
-    if (calm || holding || hovering || document.hidden || !shown || box.classList.contains('min')) return;
-    if (Date.now() - lastTouch < IDLE) return;
-    var cards = track.children; if (!cards.length) return;
-    var top = view.scrollTop, next = null;
-    for (var i = 0; i < cards.length; i++) { if (cards[i].offsetTop > top + 4) { next = cards[i].offsetTop; break; } }
-    if (next === null || top + view.clientHeight >= view.scrollHeight - 2) next = 0;
-    autoAt = Date.now();
-    view.scrollTo({ top: next, behavior: 'smooth' });
+  function tick(t) {
+    var dt = lastT ? Math.min(t - lastT, 100) : 0; lastT = t;
+    var now = Date.now();
+    var idle = !holding && !hovering && !document.hidden && shown && !box.classList.contains('min') && now - lastTouch > RESUME;
+    if (idle && view.scrollHeight > view.clientHeight + 2) {
+      var max = view.scrollHeight - view.clientHeight;
+      if (view.scrollTop >= max - 1) {
+        if (!endWait) endWait = now + 1800;
+        else if (now > endWait) { endWait = 0; acc = 0; autoAt = now + 900; view.scrollTo({ top: 0, behavior: 'smooth' }); lastTouch = now; }
+      } else {
+        if (Math.abs(acc - view.scrollTop) > 2) acc = view.scrollTop;
+        acc += SPEED * dt / 1000; autoAt = now; view.scrollTop = acc;
+      }
+    }
+    requestAnimationFrame(tick);
   }
-  setInterval(advance, STEP);
+  requestAnimationFrame(tick);
 
   // ---------- open / minimise ----------
   function show() {
