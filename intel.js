@@ -1,58 +1,129 @@
-// NEXCODER AI: live cyber-intel box. Briefs come from the nexcoder-news
-// Worker, where Workers AI writes them in its own words. Everything stays on this site.
+// NEXCODER AI: live news box with Global (cyber intel) and India (tech + cyber) tabs.
+// Briefs come from the nexcoder-news Worker, where Workers AI writes them in its own words.
+// The list is a plain native scroller: a finger always scrolls it. Auto-advance is a gentle
+// scrollTo that only runs while nobody is touching, and steps aside the moment they do.
 (function () {
   'use strict';
   var API = 'https://nexcoder-news.rakeshautomp-cloudflare.workers.dev/';
-  var KEY = 'nx-intel-v2', MAX_AGE = 20 * 60 * 1000, MINKEY = 'nx-intel-min';
+  var CATS = {
+    global: { url: API, scan: 'scanning 6 global threat feeds' },
+    india: { url: API + '?cat=india', scan: 'scanning 8 Indian tech & cyber feeds' }
+  };
+  var KEY = 'nx-intel-v3-', TABKEY = 'nx-intel-tab', MAX_AGE = 20 * 60 * 1000, MINKEY = 'nx-intel-min';
+  var IDLE = 7000, STEP = 5500;
   var box = document.getElementById('ai-intel');
   if (!box) return;
-  var track = box.querySelector('.ai-track'), statusT = box.querySelector('.ai-status-t'), minBtn = box.querySelector('.ai-min');
+  var view = box.querySelector('.ai-view'), track = box.querySelector('.ai-track');
+  var statusT = box.querySelector('.ai-status-t'), minBtn = box.querySelector('.ai-min');
+  var tabs = [].slice.call(box.querySelectorAll('.ai-tab'));
   var phone = window.matchMedia('(max-width: 720px)').matches;
-  var data = null;
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var store = {}, cur = 'global', shown = false;
+  try { if (localStorage.getItem(TABKEY) === 'india') cur = 'india'; } catch (e) {}
 
   function ago(iso) {
-    if (!iso) return '';
-    var m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    var t = Date.parse(iso || '');
+    if (!t) return '';
+    var m = Math.max(1, Math.round((Date.now() - t) / 60000));
     return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago';
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function safe(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
 
   // Typewriter status line
-  var lines = ['scanning 6 global threat feeds', 'correlating exploits & breaches', 'writing briefs', 'monitoring live'];
   var li = 0, ci = 0, typing = true;
+  function lines() { return [CATS[cur].scan, 'correlating signals', 'writing briefs', 'monitoring live']; }
   function typeTick() {
-    var target = data ? lines[li] : 'connecting to intel network';
-    if (data && li === 3) target = 'live · ' + data.items.length + ' briefs · updated ' + ago(data.updated);
+    var d = store[cur], L = lines();
+    var target = d ? L[li] : 'connecting to intel network';
+    if (d && li === 3) target = 'live · ' + d.items.length + ' briefs · updated ' + ago(d.updated);
     if (typing) { ci++; if (ci >= target.length) { typing = false; setTimeout(typeTick, 2600); statusT.textContent = target; return; } }
-    else { ci = Math.max(0, ci - 3); if (ci === 0) { typing = true; li = (li + 1) % lines.length; } }
+    else { ci = Math.max(0, ci - 3); if (ci === 0) { typing = true; li = (li + 1) % L.length; } }
     statusT.textContent = target.slice(0, ci);
     setTimeout(typeTick, typing ? 38 : 14);
   }
 
-  function render(d) {
-    data = d;
-    var group = el('div', 'ai-group');
+  function render() {
+    var d = store[cur];
+    track.innerHTML = '';
+    if (!d) { track.appendChild(el('p', 'ai-empty', 'Loading ' + (cur === 'india' ? 'India' : 'global') + ' briefs…')); return; }
     d.items.slice(0, 12).forEach(function (it) {
-      var c = el('article', 'ai-card sev-' + (it.sev || 'med'));
+      var link = safe(it.link);
+      var c = el(link ? 'a' : 'article', 'ai-card sev-' + (it.sev || 'med'));
+      if (link) { c.href = link; c.target = '_blank'; c.rel = 'noopener noreferrer'; }
       var meta = el('div', 'ai-meta');
       meta.appendChild(el('span', 'ai-tag', it.tag || 'INTEL'));
       meta.appendChild(el('span', 'ai-ago', ago(it.time)));
       c.appendChild(meta);
       c.appendChild(el('h4', 'ai-h', it.headline));
       if (it.brief) c.appendChild(el('p', 'ai-b', it.brief));
-      if (!phone && it.source) c.appendChild(el('div', 'ai-via', 'source signal · ' + it.source));
-      group.appendChild(c);
+      if (it.source) c.appendChild(el('div', 'ai-via', (link ? 'read at ' : 'source · ') + it.source + (link ? ' ↗' : '')));
+      track.appendChild(c);
     });
-    track.innerHTML = '';
-    track.appendChild(group);
-    var clone = group.cloneNode(true); clone.setAttribute('aria-hidden', 'true'); track.appendChild(clone);
-    requestAnimationFrame(function () {
-      var h = group.scrollHeight;
-      track.style.setProperty('--ai-dur', Math.max(40, h / (phone ? 16 : 20)) + 's');
-    });
+    view.scrollTop = 0;
   }
 
+  // ---------- data, cached per tab ----------
+  function readCache(cat) {
+    try { var c = JSON.parse(localStorage.getItem(KEY + cat) || 'null'); if (c && c.d && c.d.items && c.d.items.length) return c; } catch (e) {}
+    return null;
+  }
+  var loading = {};
+  function load(cat) {
+    var c = readCache(cat);
+    if (c && !store[cat]) store[cat] = c.d;
+    if (c && Date.now() - c.at < MAX_AGE) return;
+    if (loading[cat]) return;
+    loading[cat] = true;
+    fetch(CATS[cat].url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      loading[cat] = false;
+      if (!d || !d.items || !d.items.length) return;
+      try { localStorage.setItem(KEY + cat, JSON.stringify({ at: Date.now(), d: d })); } catch (e) {}
+      store[cat] = d;
+      if (cat === cur) { render(); show(); }
+    }).catch(function () { loading[cat] = false; });
+  }
+  function setTab(cat) {
+    if (!CATS[cat]) return;
+    cur = cat;
+    try { localStorage.setItem(TABKEY, cat); } catch (e) {}
+    tabs.forEach(function (t) { var on = t.getAttribute('data-cat') === cat; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.classList.toggle('on', on); t.tabIndex = on ? 0 : -1; });
+    li = 0; ci = 0; typing = true; statusT.textContent = '';
+    render(); load(cat);
+    lastTouch = Date.now();
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function (e) { e.stopPropagation(); setTab(t.getAttribute('data-cat')); });
+  });
+
+  // ---------- gentle auto-advance that never fights the finger ----------
+  var lastTouch = Date.now(), holding = false, hovering = false, autoAt = 0;
+  function poke() { lastTouch = Date.now(); }
+  view.addEventListener('touchstart', function () { holding = true; poke(); }, { passive: true });
+  view.addEventListener('touchend', function () { holding = false; poke(); }, { passive: true });
+  view.addEventListener('touchcancel', function () { holding = false; poke(); }, { passive: true });
+  view.addEventListener('wheel', poke, { passive: true });
+  view.addEventListener('pointerdown', poke, { passive: true });
+  view.addEventListener('focusin', poke);
+  view.addEventListener('scroll', function () { if (Date.now() - autoAt > 900) poke(); }, { passive: true });
+  view.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hovering = true; });
+  view.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hovering = false; });
+  function advance() {
+    if (calm || holding || hovering || document.hidden || !shown || box.classList.contains('min')) return;
+    if (Date.now() - lastTouch < IDLE) return;
+    var cards = track.children; if (!cards.length) return;
+    var top = view.scrollTop, next = null;
+    for (var i = 0; i < cards.length; i++) { if (cards[i].offsetTop > top + 4) { next = cards[i].offsetTop; break; } }
+    if (next === null || top + view.clientHeight >= view.scrollHeight - 2) next = 0;
+    autoAt = Date.now();
+    view.scrollTo({ top: next, behavior: 'smooth' });
+  }
+  setInterval(advance, STEP);
+
+  // ---------- open / minimise ----------
   function show() {
+    if (shown) return;
+    shown = true;
     box.classList.add('ready');
     document.body.classList.add('has-ai');
     if (phone) { phoneAuto(); window.addEventListener('scroll', phoneAuto, { passive: true }); }
@@ -71,23 +142,16 @@
     document.body.classList.toggle('ai-open', !m);
     minBtn.setAttribute('aria-label', m ? 'Open NEXCODER AI' : 'Minimise NEXCODER AI');
     if (!auto) { try { localStorage.setItem(MINKEY, m ? '1' : '0'); } catch (e) {} }
+    poke();
   }
   minBtn.addEventListener('click', function (e) { e.stopPropagation(); var m = !box.classList.contains('min'); setMin(m); autoState = m; });
   box.addEventListener('click', function () {
-    if (box.classList.contains('min')) { setMin(false); autoState = false; return; }
+    if (box.classList.contains('min')) { setMin(false); autoState = false; }
   });
-  // Touch: tap the feed to pause or resume it.
-  box.querySelector('.ai-view').addEventListener('click', function () { box.classList.toggle('paused'); });
 
-  var cached = null;
-  try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (cached && cached.d && cached.d.items && cached.d.items.length) { render(cached.d); show(); }
-  if (!cached || Date.now() - cached.at > MAX_AGE) {
-    fetch(API, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.items || !d.items.length) return;
-      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), d: d })); } catch (e) {}
-      render(d); show();
-    }).catch(function () {});
-  }
+  setTab(cur);
+  if (store[cur]) show();
+  // warm the other tab quietly so switching is instant
+  setTimeout(function () { load(cur === 'india' ? 'global' : 'india'); }, 2500);
   typeTick();
 })();
